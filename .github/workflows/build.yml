@@ -1,3 +1,5 @@
+name: Build APK
+
 on:
   push:
     branches: [ "main" ]
@@ -17,8 +19,11 @@ jobs:
         run: chmod +x android/gradlew
       - name: Build Debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --stacktrace
+      - name: Verify APK exists
+        run: ls -la android/app/build/outputs/apk/debug/
       - uses: actions/upload-artifact@v4
         with:
           name: hola-mundo-apk
-          path: android/app/build/outputs/apk/debug/*.app
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
