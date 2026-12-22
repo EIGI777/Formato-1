@@ -1,45 +1,28 @@
-name: Compilar APK Capacitor
+ls -la .github/workflows
+cat << 'EOF' > .github/workflows/build.yml
+name: Build APK
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Descargar código
-        uses: actions/checkout@v4
-
-      - name: Configurar Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          node-version: 20
-
-      - name: Configurar Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Instalar dependencias
-        run: |
-          npm install
-          npx cap sync android
-
-      - name: Dar permisos a Gradle
+          distribution: temurin
+          java-version: "17"
+      - name: Grant execute permission for gradlew
         run: chmod +x android/gradlew
-
-      - name: Compilar APK con Gradle
-        run: |
-          cd android
-          ./gradlew assembleDebug
-
-      - name: Subir APK generado
-        uses: actions/upload-artifact@v4
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
         with:
-          name: app-medica-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: hola-mundo-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+EOF
